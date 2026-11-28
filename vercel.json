@@ -1,0 +1,5 @@
+{
+  "installCommand": "cd engine && npm install",
+  "buildCommand": "cd engine && npm run build",
+  "outputDirectory": "engine/dist"
+}
