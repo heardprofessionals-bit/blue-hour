@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Blue Hour — M1 Greybox</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html,
+      body,
+      #app {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #1b2a4a;
+        color: #eef2f7;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        user-select: none;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .hud-panel {
+        position: fixed;
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(92, 225, 230, 0.25);
+        border-radius: 8px;
+        padding: 10px 14px;
+        backdrop-filter: blur(6px);
+        pointer-events: none;
+      }
+      #hud-stats {
+        top: 14px;
+        left: 14px;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      #hud-route {
+        top: 14px;
+        right: 14px;
+        text-align: right;
+        min-width: 190px;
+      }
+      #hud-timer {
+        font-size: 24px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: #ffd9a0;
+      }
+      #hud-meta {
+        font-size: 13px;
+        margin-top: 4px;
+        color: #cbd5e1;
+      }
+      #hud-prompt {
+        bottom: 92px;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 14px;
+        font-weight: 600;
+        color: #5ce1e6;
+        display: none;
+      }
+      #hud-controls {
+        bottom: 14px;
+        left: 14px;
+        font-size: 12px;
+        color: #cbd5e1;
+        line-height: 1.5;
+      }
+      #hud-crosshair {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        width: 8px;
+        height: 8px;
+        margin: -4px 0 0 -4px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(255, 217, 160, 0.75);
+        pointer-events: none;
+      }
+      #hud-flash {
+        position: fixed;
+        inset: 0;
+        background: #0f172a;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s ease-out;
+      }
+      #hud-overlay {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(11, 18, 34, 0.78);
+        backdrop-filter: blur(8px);
+        z-index: 20;
+      }
+      #hud-overlay.hidden {
+        display: none;
+      }
+      .overlay-card {
+        background: rgba(20, 30, 54, 0.95);
+        border: 1px solid rgba(255, 217, 160, 0.4);
+        border-radius: 12px;
+        padding: 28px 34px;
+        max-width: 440px;
+        text-align: center;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+      }
+      .overlay-card h1 {
+        font-size: 26px;
+        color: #ffd9a0;
+        margin-bottom: 10px;
+      }
+      .overlay-card p {
+        font-size: 14px;
+        line-height: 1.55;
+        color: #cbd5e1;
+        margin-bottom: 18px;
+      }
+      .overlay-stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 20px;
+        text-align: left;
+        background: rgba(15, 23, 42, 0.65);
+        padding: 12px 14px;
+        border-radius: 8px;
+        font-size: 13px;
+      }
+      .overlay-btn {
+        background: #ffb35c;
+        color: #141e36;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 22px;
+        font-size: 15px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      .overlay-btn:hover {
+        background: #ffd9a0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+    <div id="hud-flash"></div>
+    <div id="hud-crosshair"></div>
+    <div id="hud-stats" class="hud-panel"></div>
+    <div id="hud-route" class="hud-panel">
+      <div id="hud-timer">00:00.0</div>
+      <div id="hud-meta"></div>
+    </div>
+    <div id="hud-prompt" class="hud-panel"></div>
+    <div id="hud-controls" class="hud-panel">
+      <strong>WASD</strong> Move · <strong>Mouse</strong> Look · <strong>Space</strong> Jump (tap/hold) ·
+      <strong>Shift</strong> Sprint · <strong>RMB</strong> Aim/Zip · <strong>E</strong> Beacon/Deliver ·
+      <strong>R</strong> Checkpoint
+    </div>
+    <div id="hud-overlay">
+      <div class="overlay-card">
+        <h1 id="overlay-title">Blue Hour — M1 Greybox</h1>
+        <p id="overlay-body">
+          Carry the lantern across 3 rooftops, collect 3 beacons, and deliver the light to the tower.
+          Click below to lock the cursor and start.
+        </p>
+        <div id="overlay-stats" class="overlay-stats" style="display: none"></div>
+        <button id="overlay-btn" class="overlay-btn" type="button">Start Route</button>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

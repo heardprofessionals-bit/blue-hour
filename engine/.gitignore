@@ -1,0 +1,5 @@
+node_modules/
+dist/
+public/decoders/
+*.local
+.DS_Store
